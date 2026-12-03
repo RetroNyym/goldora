@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDORA — The Pulse of Gold | Canlı Altın, Gümüş ve Döviz Terminali</title>
+<meta name="description" content="GOLDORA: 58 ürünle canlı altın, gümüş ve döviz fiyatlarını tek ekranda gösteren premium masaüstü piyasa terminali. Ücretsiz indirin, Premium ile gelişmiş grafikler ve fiyat alarmları açın.">
+<style>
+  :root{
+    --bg:#101114; --card:#1b1d21; --border:#2a2c31; --text:#f2f3f5;
+    --soft:#c9cdd2; --muted:#8a8f98; --gold:#d6ad55; --gold-light:#ebcb86;
+    --green:#20c982; --red:#ef6262;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Inter,system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header{padding:22px 0;border-bottom:1px solid var(--border)}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:.5px}
+  .brand .g{color:var(--gold)}
+  .brand small{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.3px}
+  .hero{padding:72px 0 56px;text-align:center}
+  .hero h1{font-size:44px;font-weight:800;letter-spacing:1px}
+  .hero h1 span{color:var(--gold)}
+  .hero p.tag{color:var(--gold-light);font-style:italic;font-size:18px;margin-top:6px}
+  .hero p.sub{color:var(--muted);max-width:640px;margin:18px auto 30px;font-size:15px}
+  .cta{display:inline-block;background:var(--gold);color:#17130a;font-weight:700;font-size:16px;
+       padding:14px 36px;border-radius:12px;text-decoration:none;transition:.2s}
+  .cta:hover{background:var(--gold-light)}
+  .cta.ghost{background:transparent;color:var(--soft);border:1px solid var(--border);margin-left:12px}
+  .cta.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .note{margin-top:14px;font-size:12px;color:var(--muted)}
+  section{padding:44px 0}
+  h2{font-size:26px;margin-bottom:8px}
+  h2 span{color:var(--gold)}
+  .lead{color:var(--muted);margin-bottom:26px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .card h3{font-size:15px;margin-bottom:8px;color:var(--gold-light)}
+  .card p{font-size:13px;color:var(--soft)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  th,td{padding:13px 18px;font-size:14px;text-align:left;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  td.c,th.c{text-align:center;width:110px}
+  tr:last-child td{border-bottom:none}
+  .yes{color:var(--green);font-weight:700}
+  .no{color:var(--muted)}
+  .prem{color:var(--gold);font-weight:700}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .plan{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative}
+  .plan.best{border-color:var(--gold)}
+  .plan .badge{position:absolute;top:16px;right:16px;background:var(--gold);color:#17130a;font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px}
+  .plan h3{font-size:16px}
+  .plan .days{font-size:32px;font-weight:800;color:var(--gold);margin:8px 0 4px}
+  .plan p{font-size:13px;color:var(--muted)}
+  footer{border-top:1px solid var(--border);padding:26px 0;margin-top:30px;font-size:12px;color:var(--muted)}
+  footer a{color:var(--gold);text-decoration:none}
+  @media(max-width:640px){.hero h1{font-size:32px}.plans{grid-template-columns:1fr}.cta.ghost{margin-left:0;margin-top:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand">
+  <div><span class="g">GOLD</span>ORA<small>The Pulse of Gold.</small></div>
+</div></header>
+
+<div class="hero wrap">
+  <h1><span>GOLD</span>ORA</h1>
+  <p class="tag">The Pulse of Gold.</p>
+  <p class="sub">Altın, gümüş ve döviz piyasalarını tek ekranda takip eden premium masaüstü terminali.
+  58 ürün, canlı websocket akışı, gerçek tarihsel grafikler ve fiyat alarmları — Windows için tek dosya.</p>
+  <a class="cta" href="https://github.com/RetroNyym/goldora/releases/latest">Ücretsiz İndir (Windows)</a>
+  <a class="cta ghost" href="https://github.com/RetroNyym/goldora">GitHub'da İncele</a>
+  <p class="note">Kurulum gerekmez · İndir ve çift tıkla · MIT lisanslı açık kaynak</p>
+</div>
+
+<section><div class="wrap">
+  <h2>Neden <span>GOLDORA</span>?</h2>
+  <p class="lead">Dark Luxury Finance tasarımıyla profesyonel bir piyasa terminali.</p>
+  <div class="grid">
+    <div class="card"><h3>58 Ürün, Canlı Akış</h3><p>Gram, çeyrek, yarım, tam, Ata, gremse altın; ons, gümüş, platin, paladyum ve 30+ döviz çifti. Kopunca otomatik yeniden bağlanır.</p></div>
+    <div class="card"><h3>Gerçek Tarihsel Grafikler</h3><p>1G / 1H / 1A / 3A / 1Y / Tümü aralıkları, altın gradyan dolgulu özel grafik motoru ve canlı uç nokta güncellemesi.</p></div>
+    <div class="card"><h3>Fiyat Alarmları</h3><p>İstediğiniz ürüne seviye alarmı kurun; fiyat ulaşınca masaüstü bildirimi ve sesli uyarı alın.</p></div>
+    <div class="card"><h3>Premium Üyelik</h3><p>Çevrimdışı anahtar sistemi: aylık veya yıllık. Süre anahtarı girdiğiniz gün başlar, internet doğrulaması gerekmez.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Ücretsiz vs <span>Premium</span></h2>
+  <p class="lead">Ücretsiz sürüm sonsuza dek ücretsiz; Premium ile tam takip.</p>
+  <table>
+    <tr><th>Özellik</th><th class="c">Ücretsiz</th><th class="c prem">Premium</th></tr>
+    <tr><td>58 ürün canlı fiyat takibi</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>Ana sayfa panoları ve piyasa özeti</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>Günlük (1G) grafikler</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+    <tr><td>Gelişmiş aralıklar: 1H / 1A / 3A / 1Y / Tümü</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Grafikler sayfası: tüm ürünler, detaylı analiz</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Sınırsız fiyat alarmı</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+    <tr><td>Sesli uyarı ve bildirim merkezi</td><td class="c no">—</td><td class="c yes">✓</td></tr>
+  </table>
+  <div class="plans">
+    <div class="plan"><h3>Aylık Üyelik</h3><div class="days">30 gün</div><p>Esnek, kısa dönem takip. Anahtarınızı Premium menüsüne girin, süre o gün başlasın.</p></div>
+    <div class="plan best"><span class="badge">ÖNERİLEN</span><h3>Yıllık Üyelik</h3><div class="days">365 gün</div><p>En avantajlı seçenek. Yeni anahtar girerek sürenizi bitiş tarihinden uzatabilirsiniz.</p></div>
+  </div>
+  <p class="note" style="margin-top:16px">Premium anahtarlar satıcıdan temin edilir. Anahtar biçimi: GOLD-XXXXXX-XXXXXX-XXXXXX-XXXXXX</p>
+</div></section>
+
+<footer><div class="wrap">
+  GOLDORA · The Pulse of Gold. · <a href="https://github.com/RetroNyym/goldora">Kaynak kod</a> · MIT Lisans<br>
+  Veriler bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.
+</div></footer>
+</body>
+</html>

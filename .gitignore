@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+goldora_data.json
+error.log
+license_secret.py
+anahtar_defteri.csv
+*.lnk
