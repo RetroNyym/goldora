@@ -1,9 +1,10 @@
 """Yeniden kullanılabilir arayüz bileşenleri."""
 
+import math
 import tkinter as tk
 
 import customtkinter as ctk
-from PIL import Image, ImageTk
+from PIL import Image, ImageDraw, ImageTk
 
 import theme as T
 
@@ -27,6 +28,7 @@ ICONS = {
     "warning": "\uE7BA",
     "star": "\uE734",
     "crown": "\uE735",
+    "news": "\uE946",
 }
 
 
@@ -394,3 +396,109 @@ class HeroBanner(tk.Canvas):
         self.create_text(32, 136, text="Anlık Piyasa Verileri   •   Güvenilir Kaynaklar   •   Profesyonel Analiz",
                          anchor="nw", font=("Inter", 9), fill=T.TEXT_SOFT)
         self._size = (w, h)
+
+
+# --------------------------------------------------------- dünya piyasaları
+_FLAG_CACHE = {}
+
+
+def flag_image(flag, size=(22, 15)):
+    """Küçük bayrak / sembol görsellerini PIL ile çizer (Windows bayrak emojisi yok)."""
+    key = (flag, size)
+    if key in _FLAG_CACHE:
+        return _FLAG_CACHE[key]
+    w, h = size[0] * 4, size[1] * 4
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if flag == "btc":
+        d.ellipse([0, 0, w - 1, h - 1], fill="#F7931A")
+        try:
+            from PIL import ImageFont
+            font = ImageFont.truetype("seguisym.ttf", int(h * 0.72))
+            d.text((w / 2, h / 2 + h * 0.03), "₿", font=font, fill="white", anchor="mm")
+        except Exception:
+            from PIL import ImageFont
+            font = ImageFont.truetype("arialbd.ttf", int(h * 0.62))
+            d.text((w / 2, h / 2), "B", font=font, fill="white", anchor="mm")
+            bw = max(2, int(w * 0.045))
+            cx = int(w * 0.47)
+            d.rectangle([cx, int(h * 0.06), cx + bw, int(h * 0.24)], fill="white")
+            d.rectangle([cx, int(h * 0.76), cx + bw, int(h * 0.94)], fill="white")
+    else:
+        if flag == "tr":
+            d.rectangle([0, 0, w, h], fill="#E30A17")
+            cx, cy, r = int(w * 0.40), h // 2, int(h * 0.30)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="white")
+            r2 = int(r * 0.82)
+            ox = int(r * 0.38)
+            d.ellipse([cx - r2 + ox, cy - r2, cx + r2 + ox, cy + r2], fill="#E30A17")
+            sx, sy, sr = int(w * 0.63), cy, int(h * 0.13)
+            pts = []
+            for i in range(10):
+                ang = math.pi / 2 + i * math.pi / 5
+                rr = sr if i % 2 == 0 else sr * 0.42
+                pts.append((sx + rr * math.cos(ang), sy - rr * math.sin(ang)))
+            d.polygon(pts, fill="white")
+        elif flag == "de":
+            for i, color in enumerate(("#000000", "#DD0000", "#FFCE00")):
+                d.rectangle([0, i * h // 3, w, (i + 1) * h // 3 + 1], fill=color)
+        else:  # us
+            for i in range(13):
+                d.rectangle([0, i * h // 13, w, (i + 1) * h // 13 + 1],
+                            fill="#B22234" if i % 2 == 0 else "#FFFFFF")
+            d.rectangle([0, 0, int(w * 0.45), int(h * 0.55)], fill="#3C3B6E")
+            for ry in range(4):
+                for rx in range(5):
+                    x = int(w * 0.045) + rx * int(w * 0.088)
+                    y = int(h * 0.06) + ry * int(h * 0.135)
+                    d.ellipse([x, y, x + max(2, w // 40), y + max(2, w // 40)], fill="white")
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=int(h * 0.18), fill=255)
+        img.putalpha(mask)
+    img = img.resize(size, Image.LANCZOS)
+    result = ctk.CTkImage(light_image=img, dark_image=img, size=size)
+    _FLAG_CACHE[key] = result
+    return result
+
+
+class WorldRow(ctk.CTkFrame):
+    def __init__(self, master, item, height=34):
+        super().__init__(master, fg_color="transparent", height=height)
+        self.pack_propagate(False)
+        ctk.CTkLabel(self, text="", image=flag_image(item["flag"]), width=24).pack(side="left", padx=(0, 9))
+        ctk.CTkLabel(self, text=item["name"], font=T.font(10, "medium"),
+                     text_color=T.TEXT_SOFT, anchor="w").pack(side="left", fill="x", expand=True)
+        change = item.get("change") or 0.0
+        color = T.GREEN if change > 0 else (T.RED if change < 0 else T.MUTED)
+        arrow = "▲" if change > 0 else ("▼" if change < 0 else "•")
+        sign = "+" if change > 0 else ("-" if change < 0 else "")
+        dec = 2 if abs(change) >= 1 else 4
+        ctk.CTkLabel(self, text=f"{arrow} {sign}{T.tr_num(abs(change), dec)}",
+                     font=T.font(9, "semibold"), text_color=color, width=86, anchor="e").pack(side="right")
+        ctk.CTkLabel(self, text=T.tr_num(item["price"]), font=T.font(10, "semibold"),
+                     text_color=T.TEXT, anchor="e").pack(side="right", padx=(4, 10))
+
+
+class NewsRow(ctk.CTkFrame):
+    def __init__(self, master, item, thumb=None, wraplength=480, on_open=None):
+        super().__init__(master, fg_color="transparent")
+        self.item = item
+        if thumb is not None:
+            img = ctk.CTkImage(light_image=thumb, dark_image=thumb, size=(64, 44))
+            self._img = img
+            ctk.CTkLabel(self, text="", image=img, width=64).pack(side="left", padx=(0, 10), pady=2)
+        mid = ctk.CTkFrame(self, fg_color="transparent")
+        mid.pack(side="left", fill="both", expand=True)
+        ctk.CTkLabel(mid, text=item["title"], font=T.font(10, "semibold"),
+                     text_color=T.TEXT, anchor="w", justify="left",
+                     wraplength=wraplength).pack(fill="x", anchor="w")
+        from extra_feeds import time_ago
+        sub = item.get("source") or "Piyasa haberi"
+        ctk.CTkLabel(mid, text=sub, font=T.font(9), text_color=T.MUTED,
+                     anchor="w").pack(fill="x", anchor="w")
+        ctk.CTkLabel(self, text=time_ago(item.get("time")), font=T.font(8),
+                     text_color=T.MUTED, width=70, anchor="e").pack(side="right", padx=(6, 0))
+        if on_open:
+            for w in (self, mid) + tuple(mid.winfo_children()):
+                w.bind("<Button-1>", lambda _e: on_open(item))
+            self.configure(cursor="hand2")

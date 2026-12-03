@@ -1,6 +1,8 @@
 """GOLDORA sayfaları."""
 
+import os
 import time
+import webbrowser
 from datetime import date, datetime
 
 import customtkinter as ctk
@@ -9,6 +11,22 @@ from PIL import Image
 import theme as T
 import widgets as W
 from charts import Chart
+
+
+def load_thumbs(asset_dir):
+    thumbs = {}
+    for key in ("gold", "chart", "fx"):
+        try:
+            thumbs[key] = Image.open(os.path.join(asset_dir, f"news_{key}.png")).convert("RGB")
+        except OSError:
+            pass
+    return thumbs
+
+
+def open_news(item):
+    link = item.get("link")
+    if link:
+        webbrowser.open(link)
 
 
 class Page(ctk.CTkFrame):
@@ -143,6 +161,8 @@ class DashboardPage(Page):
         grid.grid_rowconfigure(0, minsize=190)
         grid.grid_rowconfigure(1, weight=1, minsize=300)
         grid.grid_rowconfigure(2, minsize=200)
+        grid.grid_rowconfigure(3, minsize=240)
+        self.thumbs = load_thumbs(self.app.asset_dir)
 
         # Hero
         hero = W.Card(grid, corner_radius=16)
@@ -261,6 +281,24 @@ class DashboardPage(Page):
             dot_colors={"ONS": T.GOLD, "GUMUSUSD": T.TEXT_SOFT, "PLATIN": T.BLUE, "PALADYUM": T.RED},
         )
         self.metal_list.pack(fill="both", expand=True, padx=14, pady=(0, 10))
+
+        # Canlı haberler + dünya piyasaları
+        news = W.Card(grid)
+        news.grid(row=3, column=0, columnspan=7, sticky="nsew", padx=(0, 12), pady=(12, 0))
+        W.SectionTitle(news, "PİYASA HABERLERİ", icon="news", action="Tümü",
+                       command=lambda: self.app.show_page("haber")).pack(fill="x", padx=14, pady=(12, 2))
+        self.news_list = ctk.CTkFrame(news, fg_color="transparent")
+        self.news_list.pack(fill="both", expand=True, padx=14, pady=(2, 10))
+        ctk.CTkLabel(self.news_list, text="Haber akışı bekleniyor…", font=T.font(10),
+                     text_color=T.MUTED).pack(pady=24)
+
+        world = W.Card(grid)
+        world.grid(row=3, column=7, columnspan=5, sticky="nsew", pady=(12, 0))
+        W.SectionTitle(world, "DÜNYA PİYASALARI", icon="world").pack(fill="x", padx=14, pady=(12, 2))
+        self.world_list = ctk.CTkFrame(world, fg_color="transparent")
+        self.world_list.pack(fill="both", expand=True, padx=14, pady=(2, 10))
+        ctk.CTkLabel(self.world_list, text="Veri bekleniyor…", font=T.font(10),
+                     text_color=T.MUTED).pack(pady=24)
         self.after(60, self._sync_scroll_height)
 
     def _sync_scroll_height(self, _event=None):
@@ -277,6 +315,28 @@ class DashboardPage(Page):
     def on_show(self):
         self.after(120, self._sync_scroll_height)
         self.after(650, self._sync_scroll_height)
+
+    def update_news(self, items):
+        for w in self.news_list.winfo_children():
+            w.destroy()
+        if not items:
+            ctk.CTkLabel(self.news_list, text="Haber akışı bekleniyor…", font=T.font(10),
+                         text_color=T.MUTED).pack(pady=24)
+            return
+        for item in items[:3]:
+            W.NewsRow(self.news_list, item, thumb=self.thumbs.get(item.get("category")),
+                      wraplength=430, on_open=open_news).pack(fill="x", pady=3)
+        self.after(80, self._sync_scroll_height)
+
+    def update_world(self, items):
+        for w in self.world_list.winfo_children():
+            w.destroy()
+        if not items:
+            ctk.CTkLabel(self.world_list, text="Veri bekleniyor…", font=T.font(10),
+                         text_color=T.MUTED).pack(pady=24)
+            return
+        for item in items:
+            W.WorldRow(self.world_list, item).pack(fill="x", pady=1)
 
     # --- grafikler -------------------------------------------------------
     def _change_gram_range(self, key):
@@ -829,6 +889,7 @@ class AboutPage(Page):
         for text in ("Canlı websocket fiyat akışı ve otomatik yeniden bağlanma",
                      "1G / 1H / 1A / 3A / 1Y / Tümü aralıklarında grafikler",
                      "Fiyat alarmları ve bildirim merkezi",
+                     "Canlı piyasa haberleri ve dünya endeksleri (BIST, DAX, S&P, NASDAQ, BTC)",
                      "Premium üyelik: gelişmiş grafikler ve sınırsız alarm",
                      "CSV dışa aktarma ve hızlı arama"):
             row = ctk.CTkFrame(inner, fg_color="transparent")
@@ -836,7 +897,7 @@ class AboutPage(Page):
             ctk.CTkLabel(row, text="◆", font=T.font(8), text_color=T.GOLD).pack(side="left", padx=(0, 8))
             ctk.CTkLabel(row, text=text, font=T.font(10), text_color=T.TEXT_SOFT).pack(side="left")
 
-        ctk.CTkLabel(inner, text="Sürüm 2.0  •  Windows", font=T.font(9), text_color=T.MUTED).pack(anchor="w", pady=(18, 0))
+        ctk.CTkLabel(inner, text="Sürüm 2.1  •  Windows", font=T.font(9), text_color=T.MUTED).pack(anchor="w", pady=(18, 0))
         ctk.CTkLabel(inner, text="Veriler bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.",
                      font=T.font(9), text_color=T.MUTED).pack(anchor="w", pady=(4, 0))
 
@@ -1015,11 +1076,41 @@ class PremiumPage(Page):
         self.refresh()
 
 
+# -------------------------------------------------------------------- HABERLER
+class NewsPage(Page):
+    def __init__(self, master, app):
+        super().__init__(master, app)
+        page_header(self, "Piyasa Haberleri",
+                    "Canlı RSS akışı · başlıklar özgün kaynaklarına aittir · tıklayınca kaynağın sitesine gider")
+        self.thumbs = load_thumbs(self.app.asset_dir)
+        card = W.Card(self)
+        card.pack(fill="both", expand=True)
+        self.list_frame = ctk.CTkScrollableFrame(
+            card, fg_color="transparent",
+            scrollbar_button_color=T.BORDER, scrollbar_button_hover_color=T.GOLD_DEEP,
+        )
+        self.list_frame.pack(fill="both", expand=True, padx=10, pady=10)
+        ctk.CTkLabel(self.list_frame, text="Haber akışı bekleniyor…", font=T.font(10),
+                     text_color=T.MUTED).pack(pady=40)
+
+    def update_news(self, items):
+        for w in self.list_frame.winfo_children():
+            w.destroy()
+        if not items:
+            ctk.CTkLabel(self.list_frame, text="Haber akışı bekleniyor…", font=T.font(10),
+                         text_color=T.MUTED).pack(pady=40)
+            return
+        for item in items:
+            W.NewsRow(self.list_frame, item, thumb=self.thumbs.get(item.get("category")),
+                      wraplength=760, on_open=open_news).pack(fill="x", pady=4, padx=4)
+
+
 PAGES = {
     "ana": DashboardPage,
     "altin": GoldPage,
     "gumus": SilverPage,
     "ozet": MarketPage,
+    "haber": NewsPage,
     "grafik": ChartsPage,
     "alarm": AlarmPage,
     "bildirim": NotificationsPage,

@@ -18,6 +18,7 @@ import licensing
 import theme as T
 import widgets as W
 from banner import ensure_banner
+from extra_feeds import PeriodicFeed, fetch_news, fetch_world
 from feed_client import MarketFeed, clear_history_cache, fetch_history
 from pages import PAGES
 
@@ -44,6 +45,7 @@ NAV = [
     ("altin", "Altın Fiyatları", "gold"),
     ("gumus", "Gümüş Fiyatları", "silver"),
     ("ozet", "Piyasa Özeti", "market"),
+    ("haber", "Haberler", "news"),
     ("grafik", "Grafikler", "chart"),
     ("alarm", "Alarm Kur", "alarm"),
     ("bildirim", "Bildirimler", "bell"),
@@ -82,6 +84,8 @@ class App(ctk.CTk):
         self.asset_dir = ASSET_DIR
 
         self.prices = {}
+        self.news_items = []
+        self.world_items = []
         self.status = "connecting"
         self.last_update = None
         self.current = None
@@ -113,6 +117,10 @@ class App(ctk.CTk):
             on_status=lambda state, detail="": self.feed_q.put(("status", state, detail)),
         )
         self.feed.start()
+        self.news_feed = PeriodicFeed(fetch_news, 300, lambda items: self.feed_q.put(("news", items)))
+        self.world_feed = PeriodicFeed(fetch_world, 60, lambda items: self.feed_q.put(("world", items)))
+        self.news_feed.start()
+        self.world_feed.start()
 
         self.after(100, self._drain_feed)
         self.after(80, self._drain_ui)
@@ -166,7 +174,7 @@ class App(ctk.CTk):
             self.nav_items[key] = item
 
         # Alt üyelik kartı
-        ctk.CTkLabel(side, text="Sürüm 2.0", font=T.font(8), text_color=T.MUTED).pack(side="bottom", pady=(0, 8))
+        ctk.CTkLabel(side, text="Sürüm 2.1", font=T.font(8), text_color=T.MUTED).pack(side="bottom", pady=(0, 8))
         card = ctk.CTkFrame(side, fg_color="#141518", corner_radius=12,
                             border_width=1, border_color=T.BORDER)
         card.pack(side="bottom", fill="x", padx=12, pady=(0, 10))
@@ -288,6 +296,17 @@ class App(ctk.CTk):
                     self.prices.update(item[1])
                     self.last_update = time.time()
                     self.dirty = True
+                elif item[0] == "news":
+                    self.news_items = item[1]
+                    for key in ("ana", "haber"):
+                        page = self.pages.get(key)
+                        if page:
+                            page.update_news(self.news_items)
+                elif item[0] == "world":
+                    self.world_items = item[1]
+                    page = self.pages.get("ana")
+                    if page:
+                        page.update_world(self.world_items)
                 else:
                     self.status = item[1]
                     self._apply_status()
@@ -586,6 +605,8 @@ class App(ctk.CTk):
         try:
             self._save_state()
             self.feed.stop()
+            self.news_feed.stop()
+            self.world_feed.stop()
         finally:
             self.destroy()
 

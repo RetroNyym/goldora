@@ -58,6 +58,8 @@ yazılır ve `anahtar_defteri.csv` defterine işlenir.
 - Gerçek tarihsel veriyle grafikler: **1G / 1H / 1A / 3A / 1Y / Tümü** (Premium)
 - Yumuşak çizgili, altın gradyan dolgulu özel Canvas grafik motoru
 - Fiyat alarmları, masaüstü bildirimi, sesli uyarı ve bildirim merkezi (Premium)
+- **Canlı Piyasa Haberleri:** Google News Türkiye RSS akışı (ücretsiz, anahtarsız); başlık + kaynak + "x saat önce", tıklayınca özgün kaynağa gider. Erişim yoksa Yahoo/CNBC RSS'ine düşer.
+- **Dünya Piyasaları:** BIST 100, DAX, S&P 500, NASDAQ ve BTC/USD — Yahoo Finance'ten ücretsiz, 60 sn'de bir canlı yenileme
 - Arama, kategori filtreleri ve kaydırılabilir fiyat tabloları
 
 ## Kaynaktan çalıştırma
@@ -89,6 +91,7 @@ python -m PyInstaller --noconfirm --clean Goldora.spec
 | `charts.py` | PIL tabanlı özel grafik çizimi |
 | `banner.py` | Hero banner görselinin üretimi |
 | `feed_client.py` | Canlı websocket akışı ve tarihsel veri istemcisi |
+| `extra_feeds.py` | Haber (RSS) ve dünya endeksleri (Yahoo) canlı akışları |
 | `theme.py` | Renkler, tipografi, ürün adları ve biçimlendirme |
 | `fonts.py` | Inter fontlarını Windows'a yükler |
 | `assets/` | Logo, ikon, banner ve Inter fontları |
